@@ -1,0 +1,128 @@
+<div class="quicktasks-board-container" id="quicktasks-board-{{uniqid}}" data-courseid="{{courseid}}">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="h4 mb-0">{{#str}}boardtitle, block_quicktasks{{/str}}</h2>
+            {{#has_courses}}
+                <div class="ms-3">
+                    <select class="form-select form-select-sm quicktasks-course-filter" aria-label="{{#str}}filter_all, block_quicktasks{{/str}}">
+                        {{#courses}}
+                            <option value="{{id}}" {{#selected}}selected{{/selected}}>{{fullname}}</option>
+                        {{/courses}}
+                    </select>
+                </div>
+            {{/has_courses}}
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm quicktasks-btn-new-card" type="button" data-bs-toggle="collapse" data-bs-target="#quicktasks-new-card-form">
+                <i class="fa fa-plus me-1" aria-hidden="true"></i>{{#str}}addtask, block_quicktasks{{/str}}
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Add Card Collapse Form -->
+    <div class="collapse mb-4" id="quicktasks-new-card-form">
+        <div class="card card-body shadow-sm">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" class="form-control form-control-sm quicktasks-input-title" placeholder="{{#str}}title, block_quicktasks{{/str}} *" required>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm quicktasks-select-priority">
+                        <option value="0">{{#str}}priority_low, block_quicktasks{{/str}}</option>
+                        <option value="1" selected>{{#str}}priority_normal, block_quicktasks{{/str}}</option>
+                        <option value="2">{{#str}}priority_high, block_quicktasks{{/str}}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm quicktasks-select-status">
+                        <option value="todo" selected>{{#str}}status_todo, block_quicktasks{{/str}}</option>
+                        <option value="doing">{{#str}}status_doing, block_quicktasks{{/str}}</option>
+                        <option value="done">{{#str}}status_done, block_quicktasks{{/str}}</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <textarea class="form-control form-control-sm quicktasks-input-desc" rows="2" placeholder="{{#str}}description, block_quicktasks{{/str}}"></textarea>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="button" class="btn btn-secondary btn-sm me-1" data-bs-toggle="collapse" data-bs-target="#quicktasks-new-card-form">Cancelar</button>
+                    <button type="button" class="btn btn-success btn-sm quicktasks-btn-submit-card">{{#str}}addtask, block_quicktasks{{/str}}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kanban Columns -->
+    <div class="quicktasks-columns">
+        <!-- To Do Column -->
+        <div class="quicktasks-column" data-status="todo">
+            <div class="quicktasks-column-header text-bg-light">
+                <span>{{#str}}status_todo, block_quicktasks{{/str}}</span>
+                <span class="badge rounded-pill bg-secondary column-counter">{{todo_count}}</span>
+            </div>
+            <div class="quicktasks-column-cards" data-status="todo">
+                {{#todo_tasks}}
+                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
+                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                <i class="fa fa-trash-o" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="quicktasks-card-title fw-bold text-truncate">{{title}}</div>
+                        {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                    </div>
+                {{/todo_tasks}}
+            </div>
+        </div>
+
+        <!-- Doing Column -->
+        <div class="quicktasks-column" data-status="doing">
+            <div class="quicktasks-column-header text-bg-light">
+                <span>{{#str}}status_doing, block_quicktasks{{/str}}</span>
+                <span class="badge rounded-pill bg-primary column-counter">{{doing_count}}</span>
+            </div>
+            <div class="quicktasks-column-cards" data-status="doing">
+                {{#doing_tasks}}
+                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
+                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                <i class="fa fa-trash-o" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="quicktasks-card-title fw-bold text-truncate">{{title}}</div>
+                        {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                    </div>
+                {{/doing_tasks}}
+            </div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="quicktasks-column" data-status="done">
+            <div class="quicktasks-column-header text-bg-light">
+                <span>{{#str}}status_done, block_quicktasks{{/str}}</span>
+                <span class="badge rounded-pill bg-success column-counter">{{done_count}}</span>
+            </div>
+            <div class="quicktasks-column-cards" data-status="done">
+                {{#done_tasks}}
+                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
+                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                <i class="fa fa-trash-o" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="quicktasks-card-title fw-bold text-truncate text-decoration-line-through text-muted">{{title}}</div>
+                        {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                    </div>
+                {{/done_tasks}}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#js}}
+require(['block_quicktasks/kanban'], function(Kanban) {
+    Kanban.init('quicktasks-board-{{uniqid}}');
+});
+{{/js}}

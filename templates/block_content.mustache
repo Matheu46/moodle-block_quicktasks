@@ -1,0 +1,42 @@
+<div class="block_quicktasks" id="quicktasks-block-{{uniqid}}" data-courseid="{{courseid}}">
+    <div class="quicktasks-add-form mb-2">
+        <div class="input-group input-group-sm">
+            <input type="text" class="form-control quicktasks-input-new" placeholder="{{#str}}newtaskplaceholder, block_quicktasks{{/str}}" aria-label="{{#str}}newtaskplaceholder, block_quicktasks{{/str}}">
+            <button class="btn btn-outline-primary quicktasks-btn-add" type="button" title="{{#str}}addtask, block_quicktasks{{/str}}">
+                <i class="fa fa-plus" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="quicktasks-list">
+        {{#has_tasks}}
+            {{#tasks}}
+                <div class="quicktask-item {{#is_done}}is-done{{/is_done}}" data-taskid="{{id}}" id="quicktask-{{id}}">
+                    <div class="form-check d-flex align-items-center mb-0 text-truncate">
+                        <input class="form-check-input quicktasks-checkbox me-2" type="checkbox" id="task-check-{{id}}" data-taskid="{{id}}" {{#is_done}}checked{{/is_done}}>
+                        <label class="form-check-label text-truncate mb-0" for="task-check-{{id}}">
+                            <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
+                            <span class="task-title">{{title}}</span>
+                        </label>
+                    </div>
+                </div>
+            {{/tasks}}
+        {{/has_tasks}}
+        {{^has_tasks}}
+            <div class="quicktasks-empty text-muted small py-2 text-center">
+                {{#str}}notasks, block_quicktasks{{/str}}
+            </div>
+        {{/has_tasks}}
+    </div>
+
+    <div class="quicktasks-footer mt-2 pt-2 border-top text-center">
+        <a href="{{boardurl}}" class="btn btn-sm btn-link text-decoration-none">
+            <i class="fa fa-columns me-1" aria-hidden="true"></i>{{#str}}openboard, block_quicktasks{{/str}}
+        </a>
+    </div>
+</div>
+{{#js}}
+require(['block_quicktasks/block'], function(Block) {
+    Block.init('quicktasks-block-{{uniqid}}');
+});
+{{/js}}
