@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_quicktasks';
-$plugin->release = 'v0.1.0';
-$plugin->version = 2026112000;
+$plugin->release = 'v0.2.0';
+$plugin->version = 2026113000;
 $plugin->requires = 2024042200; // Moodle 4.4+.
 $plugin->maturity = MATURITY_ALPHA;

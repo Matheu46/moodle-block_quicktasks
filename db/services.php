@@ -41,6 +41,14 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'block_quicktasks_update_task' => [
+        'classname' => 'block_quicktasks\\external\\update_task',
+        'methodname' => 'execute',
+        'description' => 'Update full task details (title, description, priority, duedate, status).',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
     'block_quicktasks_delete_task' => [
         'classname' => 'block_quicktasks\\external\\delete_task',
         'methodname' => 'execute',

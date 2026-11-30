@@ -40,6 +40,95 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
             });
         };
 
+        // Modal Elements.
+        var modalEl = root.querySelector('.modal');
+        var editIdInput = modalEl ? modalEl.querySelector('.quicktasks-edit-id') : null;
+        var editTitleInput = modalEl ? modalEl.querySelector('.quicktasks-edit-title') : null;
+        var editPrioritySelect = modalEl ? modalEl.querySelector('.quicktasks-edit-priority') : null;
+        var editStatusSelect = modalEl ? modalEl.querySelector('.quicktasks-edit-status') : null;
+        var editDuedateInput = modalEl ? modalEl.querySelector('.quicktasks-edit-duedate') : null;
+        var editDescInput = modalEl ? modalEl.querySelector('.quicktasks-edit-desc') : null;
+        var btnSaveEdit = modalEl ? modalEl.querySelector('.quicktasks-btn-save-edit') : null;
+
+        var showModal = function() {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                var bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+                bsModal.show();
+            } else {
+                modalEl.classList.add('show');
+                modalEl.style.display = 'block';
+                modalEl.removeAttribute('aria-hidden');
+                modalEl.setAttribute('aria-modal', 'true');
+                document.body.classList.add('modal-open');
+                if (!document.querySelector('.quicktasks-modal-backdrop')) {
+                    var backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show quicktasks-modal-backdrop';
+                    document.body.appendChild(backdrop);
+                }
+            }
+        };
+
+        var hideModal = function() {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                var bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+                bsModal.hide();
+            } else {
+                modalEl.classList.remove('show');
+                modalEl.style.display = 'none';
+                modalEl.setAttribute('aria-hidden', 'true');
+                modalEl.removeAttribute('aria-modal');
+                document.body.classList.remove('modal-open');
+                var backdrop = document.querySelector('.quicktasks-modal-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+            }
+        };
+
+        if (modalEl) {
+            var dismissButtons = modalEl.querySelectorAll('[data-bs-dismiss="modal"]');
+            dismissButtons.forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    hideModal();
+                });
+            });
+
+            modalEl.addEventListener('click', function(e) {
+                if (e.target === modalEl) {
+                    hideModal();
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modalEl.classList.contains('show')) {
+                    hideModal();
+                }
+            });
+        }
+
+        var openEditModal = function(card) {
+            if (!modalEl || !card) {
+                return;
+            }
+
+            var taskId = card.getAttribute('data-taskid');
+            var title = card.getAttribute('data-title') || '';
+            var desc = card.getAttribute('data-description') || '';
+            var priority = card.getAttribute('data-priority') || '1';
+            var status = card.getAttribute('data-status') || 'todo';
+            var duedateIso = card.getAttribute('data-duedate-iso') || '';
+
+            editIdInput.value = taskId;
+            editTitleInput.value = title;
+            editDescInput.value = desc;
+            editPrioritySelect.value = priority;
+            editStatusSelect.value = status;
+            editDuedateInput.value = duedateIso;
+
+            showModal();
+        };
+
         // Drag and Drop Handling.
         var draggedCard = null;
 
@@ -55,6 +144,14 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
                 card.classList.remove('dragging');
                 draggedCard = null;
             });
+
+            var editBtn = card.querySelector('.quicktasks-card-edit');
+            if (editBtn) {
+                editBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openEditModal(card);
+                });
+            }
 
             var deleteBtn = card.querySelector('.quicktasks-card-delete');
             if (deleteBtn) {
@@ -108,6 +205,7 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
                 var taskId = parseInt(draggedCard.getAttribute('data-taskid'), 10);
 
                 zone.appendChild(draggedCard);
+                draggedCard.setAttribute('data-status', targetStatus);
 
                 var titleEl = draggedCard.querySelector('.quicktasks-card-title');
                 if (titleEl) {
@@ -141,6 +239,7 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
                 var titleInput = root.querySelector('.quicktasks-input-title');
                 var prioritySelect = root.querySelector('.quicktasks-select-priority');
                 var statusSelect = root.querySelector('.quicktasks-select-status');
+                var duedateInput = root.querySelector('.quicktasks-input-duedate');
                 var descInput = root.querySelector('.quicktasks-input-desc');
 
                 var title = (titleInput.value || '').trim();
@@ -153,6 +252,14 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
                 var status = statusSelect.value;
                 var priority = parseInt(prioritySelect.value, 10);
                 var desc = (descInput.value || '').trim();
+                var duedate = 0;
+
+                if (duedateInput && duedateInput.value) {
+                    var parsedDate = new Date(duedateInput.value + 'T23:59:59');
+                    if (!isNaN(parsedDate.getTime())) {
+                        duedate = Math.floor(parsedDate.getTime() / 1000);
+                    }
+                }
 
                 var request = {
                     methodname: 'block_quicktasks_create_task',
@@ -161,12 +268,56 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
                         description: desc,
                         courseid: courseId,
                         status: status,
-                        priority: priority
+                        priority: priority,
+                        duedate: duedate
                     }
                 };
 
                 Ajax.call([request])[0].then(function(res) {
                     if (res && res.success) {
+                        window.location.reload();
+                    }
+                }).catch(Notification.exception);
+            });
+        }
+
+        // Save Edit Modal Submission.
+        if (btnSaveEdit) {
+            btnSaveEdit.addEventListener('click', function() {
+                var taskId = parseInt(editIdInput.value, 10);
+                var title = (editTitleInput.value || '').trim();
+                if (!title) {
+                    editTitleInput.focus();
+                    return;
+                }
+
+                var priority = parseInt(editPrioritySelect.value, 10);
+                var status = editStatusSelect.value;
+                var desc = (editDescInput.value || '').trim();
+                var duedate = 0;
+
+                if (editDuedateInput && editDuedateInput.value) {
+                    var parsedDate = new Date(editDuedateInput.value + 'T23:59:59');
+                    if (!isNaN(parsedDate.getTime())) {
+                        duedate = Math.floor(parsedDate.getTime() / 1000);
+                    }
+                }
+
+                var request = {
+                    methodname: 'block_quicktasks_update_task',
+                    args: {
+                        taskid: taskId,
+                        title: title,
+                        description: desc,
+                        priority: priority,
+                        status: status,
+                        duedate: duedate
+                    }
+                };
+
+                Ajax.call([request])[0].then(function(res) {
+                    if (res && res.success) {
+                        hideModal();
                         window.location.reload();
                     }
                 }).catch(Notification.exception);

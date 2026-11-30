@@ -23,28 +23,31 @@
     <div class="collapse mb-4" id="quicktasks-new-card-form">
         <div class="card card-body shadow-sm">
             <div class="row g-2">
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <input type="text" class="form-control form-control-sm quicktasks-input-title" placeholder="{{#str}}title, block_quicktasks{{/str}} *" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <select class="form-select form-select-sm quicktasks-select-priority">
                         <option value="0">{{#str}}priority_low, block_quicktasks{{/str}}</option>
                         <option value="1" selected>{{#str}}priority_normal, block_quicktasks{{/str}}</option>
                         <option value="2">{{#str}}priority_high, block_quicktasks{{/str}}</option>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <select class="form-select form-select-sm quicktasks-select-status">
                         <option value="todo" selected>{{#str}}status_todo, block_quicktasks{{/str}}</option>
                         <option value="doing">{{#str}}status_doing, block_quicktasks{{/str}}</option>
                         <option value="done">{{#str}}status_done, block_quicktasks{{/str}}</option>
                     </select>
                 </div>
+                <div class="col-md-3">
+                    <input type="date" class="form-control form-control-sm quicktasks-input-duedate" title="{{#str}}duedate, block_quicktasks{{/str}}">
+                </div>
                 <div class="col-12">
                     <textarea class="form-control form-control-sm quicktasks-input-desc" rows="2" placeholder="{{#str}}description, block_quicktasks{{/str}}"></textarea>
                 </div>
                 <div class="col-12 text-end">
-                    <button type="button" class="btn btn-secondary btn-sm me-1" data-bs-toggle="collapse" data-bs-target="#quicktasks-new-card-form">Cancelar</button>
+                    <button type="button" class="btn btn-secondary btn-sm me-1" data-bs-toggle="collapse" data-bs-target="#quicktasks-new-card-form">{{#str}}cancel, block_quicktasks{{/str}}</button>
                     <button type="button" class="btn btn-success btn-sm quicktasks-btn-submit-card">{{#str}}addtask, block_quicktasks{{/str}}</button>
                 </div>
             </div>
@@ -61,15 +64,35 @@
             </div>
             <div class="quicktasks-column-cards" data-status="todo">
                 {{#todo_tasks}}
-                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                    <div class="quicktasks-card" draggable="true"
+                         data-taskid="{{id}}"
+                         data-title="{{title}}"
+                         data-description="{{description}}"
+                         data-priority="{{priority}}"
+                         data-status="{{status}}"
+                         data-duedate="{{duedate}}"
+                         data-duedate-iso="{{duedate_iso}}"
+                         id="kanban-card-{{id}}">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
-                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
-                                <i class="fa fa-trash-o" aria-hidden="true"></i>
-                            </button>
+                            <div class="quicktasks-card-actions">
+                                <button class="btn btn-link text-muted p-0 me-2 quicktasks-card-edit" data-taskid="{{id}}" title="{{#str}}edittask, block_quicktasks{{/str}}">
+                                    <i class="fa fa-pencil" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                    <i class="fa fa-trash-o" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="quicktasks-card-title fw-bold text-truncate">{{title}}</div>
                         {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                        {{#has_duedate}}
+                            <div class="mt-2">
+                                <span class="badge {{badge_class}} quicktasks-due-badge" title="{{formatted_duedate}}">
+                                    <i class="fa fa-calendar me-1" aria-hidden="true"></i>{{badge_text}}
+                                </span>
+                            </div>
+                        {{/has_duedate}}
                     </div>
                 {{/todo_tasks}}
             </div>
@@ -83,15 +106,35 @@
             </div>
             <div class="quicktasks-column-cards" data-status="doing">
                 {{#doing_tasks}}
-                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                    <div class="quicktasks-card" draggable="true"
+                         data-taskid="{{id}}"
+                         data-title="{{title}}"
+                         data-description="{{description}}"
+                         data-priority="{{priority}}"
+                         data-status="{{status}}"
+                         data-duedate="{{duedate}}"
+                         data-duedate-iso="{{duedate_iso}}"
+                         id="kanban-card-{{id}}">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
-                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
-                                <i class="fa fa-trash-o" aria-hidden="true"></i>
-                            </button>
+                            <div class="quicktasks-card-actions">
+                                <button class="btn btn-link text-muted p-0 me-2 quicktasks-card-edit" data-taskid="{{id}}" title="{{#str}}edittask, block_quicktasks{{/str}}">
+                                    <i class="fa fa-pencil" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                    <i class="fa fa-trash-o" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="quicktasks-card-title fw-bold text-truncate">{{title}}</div>
                         {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                        {{#has_duedate}}
+                            <div class="mt-2">
+                                <span class="badge {{badge_class}} quicktasks-due-badge" title="{{formatted_duedate}}">
+                                    <i class="fa fa-calendar me-1" aria-hidden="true"></i>{{badge_text}}
+                                </span>
+                            </div>
+                        {{/has_duedate}}
                     </div>
                 {{/doing_tasks}}
             </div>
@@ -105,17 +148,86 @@
             </div>
             <div class="quicktasks-column-cards" data-status="done">
                 {{#done_tasks}}
-                    <div class="quicktasks-card" draggable="true" data-taskid="{{id}}" id="kanban-card-{{id}}">
+                    <div class="quicktasks-card" draggable="true"
+                         data-taskid="{{id}}"
+                         data-title="{{title}}"
+                         data-description="{{description}}"
+                         data-priority="{{priority}}"
+                         data-status="{{status}}"
+                         data-duedate="{{duedate}}"
+                         data-duedate-iso="{{duedate_iso}}"
+                         id="kanban-card-{{id}}">
                         <div class="d-flex justify-content-between align-items-start mb-1">
                             <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
-                            <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
-                                <i class="fa fa-trash-o" aria-hidden="true"></i>
-                            </button>
+                            <div class="quicktasks-card-actions">
+                                <button class="btn btn-link text-muted p-0 me-2 quicktasks-card-edit" data-taskid="{{id}}" title="{{#str}}edittask, block_quicktasks{{/str}}">
+                                    <i class="fa fa-pencil" aria-hidden="true"></i>
+                                </button>
+                                <button class="btn btn-link text-muted p-0 quicktasks-card-delete" data-taskid="{{id}}" title="{{#str}}delete, block_quicktasks{{/str}}">
+                                    <i class="fa fa-trash-o" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="quicktasks-card-title fw-bold text-truncate text-decoration-line-through text-muted">{{title}}</div>
                         {{#description}}<div class="quicktasks-card-desc text-muted small mt-1">{{description}}</div>{{/description}}
+                        {{#has_duedate}}
+                            <div class="mt-2">
+                                <span class="badge {{badge_class}} quicktasks-due-badge" title="{{formatted_duedate}}">
+                                    <i class="fa fa-calendar me-1" aria-hidden="true"></i>{{badge_text}}
+                                </span>
+                            </div>
+                        {{/has_duedate}}
                     </div>
                 {{/done_tasks}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal fade" id="quicktasks-edit-modal-{{uniqid}}" tabindex="-1" aria-labelledby="quicktasks-edit-modal-label-{{uniqid}}" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="quicktasks-edit-modal-label-{{uniqid}}">{{#str}}edittask, block_quicktasks{{/str}}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" class="quicktasks-edit-id">
+                    <div class="mb-3">
+                        <label class="form-label form-label-sm fw-bold">{{#str}}title, block_quicktasks{{/str}} *</label>
+                        <input type="text" class="form-control quicktasks-edit-title" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm fw-bold">{{#str}}priority, block_quicktasks{{/str}}</label>
+                            <select class="form-select form-select-sm quicktasks-edit-priority">
+                                <option value="0">{{#str}}priority_low, block_quicktasks{{/str}}</option>
+                                <option value="1">{{#str}}priority_normal, block_quicktasks{{/str}}</option>
+                                <option value="2">{{#str}}priority_high, block_quicktasks{{/str}}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm fw-bold">Status</label>
+                            <select class="form-select form-select-sm quicktasks-edit-status">
+                                <option value="todo">{{#str}}status_todo, block_quicktasks{{/str}}</option>
+                                <option value="doing">{{#str}}status_doing, block_quicktasks{{/str}}</option>
+                                <option value="done">{{#str}}status_done, block_quicktasks{{/str}}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label form-label-sm fw-bold">{{#str}}duedate, block_quicktasks{{/str}}</label>
+                            <input type="date" class="form-control form-control-sm quicktasks-edit-duedate">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label form-label-sm fw-bold">{{#str}}description, block_quicktasks{{/str}}</label>
+                        <textarea class="form-control form-control-sm quicktasks-edit-desc" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{#str}}cancel, block_quicktasks{{/str}}</button>
+                    <button type="button" class="btn btn-primary btn-sm quicktasks-btn-save-edit">{{#str}}savechanges, block_quicktasks{{/str}}</button>
+                </div>
             </div>
         </div>
     </div>

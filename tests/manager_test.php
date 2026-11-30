@@ -77,6 +77,66 @@ final class manager_test extends advanced_testcase {
     }
 
     /**
+     * Test updating full task details.
+     */
+    public function test_update_task(): void {
+        $this->resetAfterTest();
+
+        $user = $this->getDataGenerator()->create_user();
+        $manager = new manager();
+
+        $task = $manager->create_task($user->id, [
+            'title' => 'Original title',
+            'priority' => manager::PRIORITY_LOW,
+        ]);
+
+        $futuredate = time() + (2 * DAYSECS);
+        $updated = $manager->update_task($user->id, $task->id, [
+            'title' => 'Updated title',
+            'description' => 'Updated notes',
+            'priority' => manager::PRIORITY_HIGH,
+            'status' => manager::STATUS_DOING,
+            'duedate' => $futuredate,
+        ]);
+
+        $this->assertEquals('Updated title', $updated->title);
+        $this->assertEquals('Updated notes', $updated->description);
+        $this->assertEquals(manager::PRIORITY_HIGH, $updated->priority);
+        $this->assertEquals(manager::STATUS_DOING, $updated->status);
+        $this->assertEquals($futuredate, $updated->duedate);
+        $this->assertTrue($updated->has_duedate);
+        $this->assertFalse($updated->is_overdue);
+    }
+
+    /**
+     * Test overdue and due today badge calculations.
+     */
+    public function test_duedate_badges(): void {
+        $this->resetAfterTest();
+
+        $user = $this->getDataGenerator()->create_user();
+        $manager = new manager();
+
+        // 1. Overdue task (yesterday).
+        $yesterday = time() - DAYSECS;
+        $overduetask = $manager->create_task($user->id, [
+            'title' => 'Overdue task',
+            'duedate' => $yesterday,
+        ]);
+        $this->assertTrue($overduetask->is_overdue);
+        $this->assertEquals('text-bg-danger', $overduetask->badge_class);
+
+        // 2. Due today.
+        $today = usergetmidnight(time()) + 3600; // 1 AM today.
+        $todaytask = $manager->create_task($user->id, [
+            'title' => 'Today task',
+            'duedate' => $today,
+        ]);
+        $this->assertTrue($todaytask->is_due_today);
+        $this->assertStringContainsString('text-bg-warning', $todaytask->badge_class);
+    }
+
+    /**
      * Test deleting a task.
      */
     public function test_delete_task(): void {

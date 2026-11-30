@@ -153,6 +153,55 @@ class manager {
     }
 
     /**
+     * Gets a single task by ID for a user.
+     *
+     * @param int $userid
+     * @param int $taskid
+     * @return stdClass
+     */
+    public function get_task(int $userid, int $taskid): stdClass {
+        global $DB;
+
+        $task = $DB->get_record('block_quicktasks', ['id' => $taskid, 'userid' => $userid], '*', MUST_EXIST);
+        return $this->format_task($task);
+    }
+
+    /**
+     * Updates full task details.
+     *
+     * @param int $userid
+     * @param int $taskid
+     * @param array $data
+     * @return stdClass
+     */
+    public function update_task(int $userid, int $taskid, array $data): stdClass {
+        global $DB;
+
+        $task = $DB->get_record('block_quicktasks', ['id' => $taskid, 'userid' => $userid], '*', MUST_EXIST);
+
+        if (isset($data['title'])) {
+            $task->title = trim($data['title']);
+        }
+        if (isset($data['description'])) {
+            $task->description = trim($data['description']);
+        }
+        if (isset($data['priority'])) {
+            $task->priority = (int) $data['priority'];
+        }
+        if (isset($data['status'])) {
+            $task->status = $data['status'];
+        }
+        if (isset($data['duedate'])) {
+            $task->duedate = (int) $data['duedate'];
+        }
+        $task->timemodified = time();
+
+        $DB->update_record('block_quicktasks', $task);
+
+        return $this->format_task($task);
+    }
+
+    /**
      * Updates a task status.
      *
      * @param int $userid
@@ -199,12 +248,45 @@ class manager {
         $formatted->is_normal_priority = ((int) $task->priority === self::PRIORITY_NORMAL);
         $formatted->is_low_priority = ((int) $task->priority === self::PRIORITY_LOW);
 
-        if (!empty($task->duedate)) {
+        $formatted->has_duedate = !empty($task->duedate);
+        $formatted->is_overdue = false;
+        $formatted->is_due_today = false;
+        $formatted->is_due_tomorrow = false;
+        $formatted->badge_class = '';
+        $formatted->badge_text = '';
+
+        if ($formatted->has_duedate) {
             $formatted->formatted_duedate = userdate($task->duedate, get_string('strftimedatetimeshort', 'langconfig'));
-            $formatted->is_overdue = ($task->duedate < time() && !$formatted->is_done);
+            $formatted->duedate_iso = date('Y-m-d', $task->duedate);
+
+            $now = time();
+            $todaystart = usergetmidnight($now);
+            $tomorrowstart = $todaystart + DAYSECS;
+            $taskmidnight = usergetmidnight($task->duedate);
+
+            if ($task->status === self::STATUS_DONE) {
+                $formatted->is_overdue = false;
+                $formatted->badge_class = 'text-bg-secondary';
+                $formatted->badge_text = userdate($task->duedate, get_string('strftimedateshort', 'langconfig'));
+            } else if ($task->duedate < $now) {
+                $formatted->is_overdue = true;
+                $formatted->badge_class = 'text-bg-danger';
+                $formatted->badge_text = get_string('overdue', 'block_quicktasks');
+            } else if ($taskmidnight === $todaystart) {
+                $formatted->is_due_today = true;
+                $formatted->badge_class = 'text-bg-warning text-dark';
+                $formatted->badge_text = get_string('duetoday', 'block_quicktasks');
+            } else if ($taskmidnight === $tomorrowstart) {
+                $formatted->is_due_tomorrow = true;
+                $formatted->badge_class = 'text-bg-info text-dark';
+                $formatted->badge_text = get_string('duetomorrow', 'block_quicktasks');
+            } else {
+                $formatted->badge_class = 'text-bg-light text-secondary border';
+                $formatted->badge_text = userdate($task->duedate, get_string('strftimedateshort', 'langconfig'));
+            }
         } else {
             $formatted->formatted_duedate = '';
-            $formatted->is_overdue = false;
+            $formatted->duedate_iso = '';
         }
 
         return $formatted;

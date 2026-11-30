@@ -12,12 +12,15 @@
         {{#has_tasks}}
             {{#tasks}}
                 <div class="quicktask-item {{#is_done}}is-done{{/is_done}}" data-taskid="{{id}}" id="quicktask-{{id}}">
-                    <div class="form-check d-flex align-items-center mb-0 text-truncate">
+                    <div class="form-check d-flex align-items-center mb-0 w-100 pe-1">
                         <input class="form-check-input quicktasks-checkbox me-2" type="checkbox" id="task-check-{{id}}" data-taskid="{{id}}" {{#is_done}}checked{{/is_done}}>
-                        <label class="form-check-label text-truncate mb-0" for="task-check-{{id}}">
+                        <label class="form-check-label text-truncate mb-0 flex-grow-1" for="task-check-{{id}}">
                             <span class="task-priority-indicator {{#is_high_priority}}priority-high{{/is_high_priority}}{{#is_normal_priority}}priority-normal{{/is_normal_priority}}{{#is_low_priority}}priority-low{{/is_low_priority}}"></span>
                             <span class="task-title">{{title}}</span>
                         </label>
+                        {{#has_duedate}}
+                            <span class="badge {{badge_class}} ms-1 flex-shrink-0" style="font-size: 0.68rem;" title="{{formatted_duedate}}">{{badge_text}}</span>
+                        {{/has_duedate}}
                     </div>
                 </div>
             {{/tasks}}

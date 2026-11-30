@@ -36,6 +36,9 @@ $string['status_done'] = 'Completed';
 
 // Interface strings.
 $string['addtask'] = 'Add task';
+$string['edittask'] = 'Edit task';
+$string['savechanges'] = 'Save changes';
+$string['cancel'] = 'Cancel';
 $string['newtaskplaceholder'] = 'Add a quick task...';
 $string['openboard'] = 'Open full board';
 $string['notasks'] = 'No tasks yet. Good job!';
@@ -43,6 +46,9 @@ $string['title'] = 'Title';
 $string['description'] = 'Description';
 $string['duedate'] = 'Due date';
 $string['noduedate'] = 'No due date';
+$string['overdue'] = 'Overdue';
+$string['duetoday'] = 'Due today';
+$string['duetomorrow'] = 'Due tomorrow';
 $string['priority'] = 'Priority';
 $string['priority_low'] = 'Low';
 $string['priority_normal'] = 'Normal';

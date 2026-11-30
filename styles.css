@@ -107,3 +107,25 @@
     opacity: 0.5;
     cursor: grabbing;
 }
+
+.quicktasks-card-actions button {
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+}
+
+.quicktasks-card:hover .quicktasks-card-actions button {
+    opacity: 1;
+}
+
+.quicktasks-card-actions .quicktasks-card-edit:hover {
+    color: var(--bs-primary, #0d6efd) !important;
+}
+
+.quicktasks-card-actions .quicktasks-card-delete:hover {
+    color: var(--bs-danger, #dc3545) !important;
+}
+
+.quicktasks-due-badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+}
